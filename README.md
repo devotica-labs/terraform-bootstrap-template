@@ -58,7 +58,7 @@ flowchart LR
 | `aws_dynamodb_table` | Terraform state lock; PAY_PER_REQUEST + PITR + KMS |
 | `aws_kms_key` + `aws_kms_alias` | `alias/<prefix>-terraform-state`, rotation enabled |
 | `aws_iam_openid_connect_provider` | GitHub Actions OIDC federation |
-| `aws_iam_role` `GitHubActionsTerraform` | Trust policy scoped per `allowed_repos` (no wildcards) |
+| `aws_iam_role` `GitHubActionsTerraform` | Trust policy matches `sub` exactly (`StringEquals`) against `allowed_repos`; wildcards are refused |
 | `aws_cloudtrail` | Data events on the state bucket → audit log |
 
 ## Multi-tenant model
@@ -181,10 +181,24 @@ If the state bucket or this repo's state is lost, see [`docs/disaster-recovery.m
 ## Security model
 
 - IAM role has **no managed policies attached by default**. Each consumer repo (or the account owner) attaches what it actually needs. Foundation Plan §11.5 — least-privilege.
-- OIDC trust uses **scoped `sub` claims**, never wildcards. Foundation Plan §6.4.
+- OIDC trust matches **exact `sub` claims** with `StringEquals`. `allowed_repos` validation refuses wildcards and entries without a `ref:refs/heads/…`, `ref:refs/tags/…`, `pull_request` or `environment:…` suffix. Foundation Plan §6.4.
 - S3 bucket policy **denies non-TLS** and **denies non-KMS PutObject**. Defense in depth.
 - KMS key rotation is **enabled by default** with a 30-day deletion window.
 - CloudTrail data events on the state bucket → every read/write of state is audited.
+
+## Upgrading to exact OIDC subjects (breaking)
+
+`allowed_repos` entries are now matched exactly (`StringEquals`) and validated. If your tfvars use wildcards (`repo:org/*:*`, `repo:org/repo:*`) or an entry with no suffix (`repo:org/repo`), `terraform plan` now fails. Replace each one with the exact subjects your workflows present, for example:
+
+```hcl
+allowed_repos = [
+  "repo:devotica-labs/terraform-aws-rds:ref:refs/heads/main",
+  "repo:devotica-labs/terraform-aws-rds:pull_request",
+  "repo:devotica-labs/terraform-aws-rds:environment:integration",
+]
+```
+
+A job that uses a GitHub `environment:` presents the environment subject, not the branch subject, so list whichever one the job actually sends.
 
 ## Versioning
 

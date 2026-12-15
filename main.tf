@@ -429,10 +429,11 @@ data "aws_iam_policy_document" "github_actions_trust" {
       values   = ["sts.amazonaws.com"]
     }
 
-    # Subject claim — scoped to specific repo + ref/environment combinations.
-    # NEVER use a wildcard like 'repo:org/*:*' (Foundation Plan §6.4).
+    # Subject claim — exact match only (Foundation Plan §6.4). StringEquals
+    # treats '*' literally, and var.allowed_repos validation refuses wildcards
+    # and entries without a ref / pull_request / environment suffix.
     condition {
-      test     = "StringLike"
+      test     = "StringEquals"
       variable = "${local.oidc_provider_url}:sub"
       values   = var.allowed_repos
     }
