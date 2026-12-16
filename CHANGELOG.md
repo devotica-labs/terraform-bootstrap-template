@@ -18,6 +18,15 @@ driven by Conventional Commit prefixes (`feat:` → minor, `fix:`/`docs:`/`chore
 
 ## [Unreleased]
 
+### Changed — BREAKING
+- **OIDC trust now requires exact subjects.** The `GitHubActionsTerraform`
+  trust policy matches the `sub` claim with `StringEquals` instead of
+  `StringLike`, and `allowed_repos` validation only accepts
+  `repo:<org>/<repo>:ref:refs/heads/<branch>`, `…:ref:refs/tags/<tag>`,
+  `…:pull_request` or `…:environment:<name>`. Callers using wildcards or
+  entries without a suffix must list the exact subjects instead (see README
+  "Upgrading to exact OIDC subjects").
+
 ### Added
 - Apache-2.0 NOTICE file (pairs with LICENSE).
 - Contributor Covenant v2.1 CODE_OF_CONDUCT.md.

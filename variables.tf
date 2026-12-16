@@ -26,15 +26,17 @@ variable "github_org" {
 
 variable "allowed_repos" {
   description = <<-EOT
-    List of repo + ref scopes allowed to assume the GitHubActionsTerraform role
-    via OIDC. Each entry is a string suitable for the `sub` claim, e.g.:
+    Exact GitHub OIDC `sub` claims allowed to assume the GitHubActionsTerraform
+    role. The trust policy compares them with StringEquals, so each entry must
+    be a complete subject in one of these forms:
 
       "repo:devotica-labs/sample-infra:ref:refs/heads/main"
-      "repo:devotica-labs/sample-infra:environment:prod"
+      "repo:devotica-labs/sample-infra:ref:refs/tags/v1.0.0"
+      "repo:devotica-labs/sample-infra:pull_request"
       "repo:devotica-labs/terraform-aws-vpc:environment:integration"
 
-    Foundation Plan §6.4 — never use a wildcard like 'repo:org/*:*'. Scope
-    each repo + branch or repo + environment explicitly.
+    Foundation Plan §6.4 — wildcards ('*', '?') and entries without a
+    ref / pull_request / environment suffix are refused by validation.
   EOT
   type        = list(string)
   validation {
@@ -42,8 +44,11 @@ variable "allowed_repos" {
     error_message = "Provide at least one allowed_repos entry."
   }
   validation {
-    condition     = alltrue([for s in var.allowed_repos : startswith(s, "repo:")])
-    error_message = "Every allowed_repos entry must start with 'repo:<org>/<repo>:'."
+    condition = alltrue([
+      for s in var.allowed_repos :
+      can(regex("^repo:[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+:(pull_request|ref:refs/(heads|tags)/[A-Za-z0-9_./-]+|environment:[A-Za-z0-9_.-]+)$", s))
+    ])
+    error_message = "Every allowed_repos entry must be an exact OIDC subject; wildcards are refused. Valid forms: 'repo:devotica-labs/terraform-aws-rds:ref:refs/heads/main' (or ref:refs/tags/<tag>), 'repo:devotica-labs/terraform-aws-rds:pull_request', 'repo:devotica-labs/terraform-aws-rds:environment:integration'."
   }
 }
 

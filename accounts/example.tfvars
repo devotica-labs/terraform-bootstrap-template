@@ -11,9 +11,10 @@ account_id = "111122223333"      # 12-digit AWS account ID
 region     = "ap-south-1"        # primary region; ap-south-1 for fintech / India localization
 github_org = "<your-github-org>" # e.g. "devotica-labs" or the client's org
 
-# Whitelist of GitHub repo + ref/environment claims allowed to assume the
-# GitHubActionsTerraform role. ALWAYS scope explicitly per repo+branch or
-# repo+environment. NEVER use a wildcard like 'repo:org/*:*'.
+# Exact GitHub OIDC subjects allowed to assume the GitHubActionsTerraform
+# role (matched with StringEquals). Each entry must end in
+# ref:refs/heads/<branch>, ref:refs/tags/<tag>, pull_request or
+# environment:<name>. Wildcards like 'repo:org/*:*' fail validation.
 allowed_repos = [
   "repo:<your-github-org>/sample-infra:ref:refs/heads/main",
   "repo:<your-github-org>/sample-infra:environment:dev",
