@@ -8,6 +8,17 @@ Releases are cut automatically by `release-please` on merge to `main`,
 driven by Conventional Commit prefixes (`feat:` → minor, `fix:`/`docs:`/`chore:` → patch,
 `feat!:` or `BREAKING CHANGE:` footer → major).
 
+## [2.0.0](https://github.com/devotica-labs/terraform-bootstrap-template/compare/v1.0.1...v2.0.0) (2026-12-16)
+
+
+### ⚠ BREAKING CHANGES
+
+* **bootstrap:** require exact repo subjects in allowed_repos ([#20](https://github.com/devotica-labs/terraform-bootstrap-template/issues/20))
+
+### Bug Fixes
+
+* **bootstrap:** require exact repo subjects in allowed_repos ([#20](https://github.com/devotica-labs/terraform-bootstrap-template/issues/20)) ([d1a7dcc](https://github.com/devotica-labs/terraform-bootstrap-template/commit/d1a7dcc6be0e0541986920ffb4bc9159818ab666))
+
 ## [1.0.1](https://github.com/devotica-labs/terraform-bootstrap-template/compare/v1.0.0...v1.0.1) (2026-06-16)
 
 
